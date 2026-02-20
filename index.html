@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Агенты безопасности • идеальная версия</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(145deg, #f9e57c 0%, #ffb88c 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 16px;
+        }
+
+        .game-container {
+            max-width: 950px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(4px);
+            border-radius: 72px 72px 48px 48px;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.25), inset 0 2px 10px rgba(255, 255, 255, 0.6);
+            padding: 24px 24px 30px;
+            border: 5px solid white;
+        }
+
+        .header-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #2b3a67;
+            padding: 12px 30px;
+            border-radius: 60px;
+            margin-bottom: 25px;
+            color: white;
+            box-shadow: 0 8px 0 #121d33;
+            border: 2px solid #9bb7e0;
+            font-weight: bold;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .score-box {
+            background: #ffd966;
+            padding: 8px 20px;
+            border-radius: 50px;
+            color: #2b3a67;
+            font-size: 1.6rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 3px solid white;
+            box-shadow: inset 0 -3px 0 #b38b40;
+        }
+
+        .star-counter {
+            font-size: 1.9rem;
+            letter-spacing: 6px;
+            color: #ffeb99;
+            text-shadow: 0 0 5px gold;
+        }
+
+        .level-tag {
+            background: #6c4f8f;
+            padding: 8px 25px;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            border: 2px solid #b79aff;
+            box-shadow: 0 4px 0 #3f2b5c;
+        }
+
+        .question-card {
+            background: #fef9e4;
+            border-radius: 70px 70px 50px 50px;
+            padding: 25px 25px 20px;
+            margin-bottom: 30px;
+            border: 6px solid white;
+            box-shadow: 0 15px 0 #ccb28b, inset 0 -5px 15px #ffe39c;
+        }
+
+        .image-area {
+            background: #d0e6b5;
+            border-radius: 60px;
+            padding: 30px 15px;
+            text-align: center;
+            border: 6px solid #f3ffcf;
+            margin-bottom: 20px;
+            box-shadow: inset 0 0 0 5px #a2c87b;
+            min-height: 220px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #1d3d2b;
+            background-color: #f0ffe0;
+        }
+
+        .image-row {
+            font-size: 5rem;
+            line-height: 1.4;
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 5px 0;
+        }
+
+        .question-text {
+            background: #ffeab3;
+            font-size: 1.8rem;
+            font-weight: 700;
+            padding: 18px 20px;
+            border-radius: 120px;
+            text-align: center;
+            color: #1f4f6e;
+            border: 4px solid white;
+            box-shadow: 0 6px 0 #c09d5e;
+            word-break: break-word;
+        }
+
+        .buttons-row {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .action-btn {
+            flex: 1 1 250px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            transition: transform 0.15s, filter 0.1s;
+            min-width: 200px;
+        }
+
+        .action-btn:active {
+            transform: translateY(6px);
+            filter: brightness(0.9);
+        }
+
+        .action-btn:disabled {
+            opacity: 0.5;
+            transform: none;
+            pointer-events: none;
+        }
+
+        .btn-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            font-size: 2.2rem;
+            font-weight: bold;
+            padding: 18px 20px;
+            border-radius: 60px;
+            border: 5px solid white;
+            box-shadow: 0 12px 0 rgba(0, 0, 0, 0.2);
+            color: white;
+            text-shadow: 2px 2px 0 #00000050;
+        }
+
+        .btn-yes .btn-content {
+            background: #2fa83a;
+            box-shadow: 0 12px 0 #1e6b25;
+        }
+
+        .btn-no .btn-content {
+            background: #d44c4c;
+            box-shadow: 0 12px 0 #902d2d;
+        }
+
+        .btn-emoji {
+            font-size: 3rem;
+        }
+
+        .feedback-message {
+            background: #ffedb5;
+            border-radius: 50px;
+            padding: 15px 20px;
+            font-size: 1.5rem;
+            text-align: center;
+            border-left: 15px solid #f7b731;
+            font-weight: 600;
+            color: #2d3e50;
+            min-height: 85px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid white;
+            box-shadow: 0 6px 0 #d4a373;
+            margin-top: 15px;
+        }
+
+        .final-panel {
+            background: #453f7c;
+            border-radius: 60px;
+            padding: 30px 20px;
+            border: 8px solid #ffd966;
+            text-align: center;
+            color: white;
+        }
+
+        .final-stars {
+            font-size: 7rem;
+            line-height: 1.3;
+            letter-spacing: 20px;
+            filter: drop-shadow(0 0 15px gold);
+            margin: 10px 0;
+        }
+
+        .final-message {
+            font-size: 2rem;
+            background: #261f4b;
+            display: inline-block;
+            padding: 10px 40px;
+            border-radius: 60px;
+            margin: 15px 0;
+        }
+
+        .restart-btn {
+            background: #ffb347;
+            border: none;
+            font-size: 2rem;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-weight: bold;
+            color: #2c1b0d;
+            border: 5px solid white;
+            box-shadow: 0 8px 0 #a8651a;
+            cursor: pointer;
+            transition: 0.1s;
+            margin-top: 20px;
+        }
+
+        .restart-btn:active {
+            transform: translateY(8px);
+            box-shadow: 0 0px 0 #a8651a;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .game-main {
+            display: block;
+        }
+
+        .note {
+            color: #323232;
+            background: #fffee1;
+            border-radius: 30px;
+            padding: 8px 15px;
+            text-align: center;
+            margin-top: 10px;
+            font-size: 1.2rem;
+            border: 2px solid white;
+        }
+        .green-star {
+            color: #00ff00;
+            text-shadow: 0 0 30px #00ff00, 0 0 15px #ffffff;
+            font-size: 7rem;
+            display: inline-block;
+            filter: drop-shadow(0 0 20px #7fff7f);
+        }
+        .yellow-star {
+            color: #ffd700;
+            text-shadow: 0 0 20px #ffaa00;
+            font-size: 7rem;
+        }
+        .gold-star {
+            color: #ffb700;
+            text-shadow: 0 0 20px #ff9900;
+            font-size: 7rem;
+        }
+    </style>
+</head>
+<body>
+<div class="game-container" id="gameContainer">
+    <!-- основной экран игры -->
+    <div id="gameMain" class="game-main">
+        <div class="header-stats">
+            <div class="score-box">
+                <span>⭐</span>
+                <span id="correctCounter">0</span> / <span id="totalQuestions">10</span>
+            </div>
+            <div class="level-tag" id="topicDisplay">безопасность</div>
+            <div class="star-counter" id="starsPlaceholder">☆☆☆☆☆</div>
+        </div>
+
+        <!-- карточка вопроса -->
+        <div class="question-card">
+            <div class="image-area" id="imageArea">
+                <div id="questionImage" style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div class="image-row">🖼️ 🧒 ❓</div>
+                </div>
+            </div>
+            <div class="question-text" id="questionText">Загрузка вопроса...</div>
+        </div>
+
+        <!-- две кнопки -->
+        <div class="buttons-row">
+            <button class="action-btn btn-yes" id="btnYes" aria-label="Да, безопасно">
+                <div class="btn-content">
+                    <span class="btn-emoji">✅</span> <span>ДА</span>
+                </div>
+            </button>
+            <button class="action-btn btn-no" id="btnNo" aria-label="Нет, опасно">
+                <div class="btn-content">
+                    <span class="btn-emoji">❌</span> <span>НЕТ</span>
+                </div>
+            </button>
+        </div>
+
+        <!-- область подсказки -->
+        <div class="feedback-message" id="feedbackMsg">👆 нажимай на кнопки!</div>
+    </div>
+
+    <!-- финальный экран со звёздами -->
+    <div id="finalScreen" class="final-panel hidden">
+        <div style="font-size: 2.5rem; color: #ffde94;">Миссия завершена!</div>
+        <div class="final-stars" id="finalStarsDisplay">⭐⭐⭐</div>
+        <div class="final-message" id="finalMessage">Ты супер-агент!</div>
+        <button class="restart-btn" id="restartBtn">🔁 Играть снова</button>
+    </div>
+    <div class="note">✨ Агент, выбери ДА (зелёная галочка) или НЕТ (красный крестик)</div>
+</div>
+
+<script>
+    (function() {
+        // ---------- КРУПНЫЕ КАРТИНКИ (ФИНАЛЬНЫЕ ПРАВКИ) ----------
+        const questions = [
+            { // 0: улица — девочка переходит дорогу с мамой за руку
+              topic: "🚸 улица",
+              image: `<div class="image-row">👧 🤝 👩</div><div class="image-row">🚥 🚶‍♀️ 🚥</div>`,
+              question: "Девочка переходит дорогу с мамой за руку?",
+              correct: true,
+              hint: "Правильно! Дорогу переходим только со взрослыми."
+            },
+            { // 1: улица (конфета)
+              topic: "🚸 улица",
+              image: `<div class="image-row">🚗 👩 🍬</div><div class="image-row">🧒 ❓ 👇</div>`,
+              question: "Мальчик берёт конфету у незнакомки в машине?",
+              correct: false,
+              hint: "Нельзя брать угощения у чужих! Беги к родителям."
+            },
+            { // 2: дом — мальчик лезет на подоконник за котом (ОКНО, два ряда, правильный ответ = ДА)
+              topic: "🏠 дом",
+              image: `<div class="image-row">🧒 👆 🪟</div><div class="image-row">😺 ⬆️ 🪟</div>`,
+              question: "Мальчик лезет на подоконник за котом — это опасно?",
+              correct: true,  // ДА, опасно!
+              hint: "Очень опасно! Не залезай на подоконник — можно упасть."
+            },
+            { // 3: дом — малыш сует гвоздь в розетку (гвоздь, розетка с 2 дырками)
+              topic: "🏠 дом",
+              image: `<div class="image-row">👶 ✋ 🔩</div><div class="image-row">⬤ ⬤ ⚡</div>`,
+              question: "Малыш сует гвоздь в розетку. Так можно?",
+              correct: false,
+              hint: "Ток очень опасен! Не суй ничего в розетку."
+            },
+            { // 4: электричество — папа чинит провод, сын держит
+              topic: "⚡ электричество",
+              image: `<div class="image-row">👨‍🔧 🔧 ⚡</div><div class="image-row">🧒 👖 👇</div>`,
+              question: "Папа чинит провод, сын держит его за штаны. Это безопасно?",
+              correct: false,
+              hint: "Не трогай человека, который работает с током! Может ударить."
+            },
+            { // 5: электричество — девочка, фен, кран (два ряда)
+              topic: "⚡ электричество",
+              image: `<div class="image-row">💧 🚰 👧</div><div class="image-row">🔌 💨 ⚡</div>`,
+              question: "Сушить феном волосы возле воды — безопасно?",
+              correct: false,
+              hint: "Вода проводит ток! Держи фен подальше от воды."
+            },
+            { // 6: ПДД — мяч на дороге
+              topic: "🚦 ПДД",
+              image: `<div class="image-row">🧒 ⚽ 🛣️</div><div class="image-row">🚸 🚦 🚗</div>`,
+              question: "Играть в мяч на проезжей части — можно?",
+              correct: false,
+              hint: "Никогда! Машины не успеют затормозить."
+            },
+            { // 7: ПДД — зелёный свет
+              topic: "🚦 ПДД",
+              image: `<div class="image-row">🚦 🟢 👧</div><div class="image-row">✅ 🚶‍♀️ ✅</div>`,
+              question: "Девочка идёт на зелёный свет. Она молодец?",
+              correct: true,
+              hint: "Да! Зелёный — можно переходить."
+            },
+            { // 8: интернет — мальчик вводит адрес
+              topic: "💻 интернет",
+              image: `<div class="image-row">🧒 💻 🖱️</div><div class="image-row">🏠 📞 🔢</div>`,
+              question: "Мальчик ввел свой адрес, чтобы получить приз. Это правильно?",
+              correct: false,
+              hint: "Никому не говори адрес и телефон в интернете!"
+            },
+            { // 9: интернет — девочка с мамой
+              topic: "💻 интернет",
+              image: `<div class="image-row">👩‍👧 💻 👍</div><div class="image-row">🤝 🔒 ✅</div>`,
+              question: "Девочка показывает маме сайт. Это безопасно?",
+              correct: true,
+              hint: "Умничка! С родителями интернет безопаснее."
+            }
+        ];
+
+        // игровые переменные
+        let currentIndex = 0;
+        let score = 0;
+        let gameActive = true;
+        const totalQ = questions.length;
+
+        // DOM элементы
+        const gameMain = document.getElementById('gameMain');
+        const finalScreen = document.getElementById('finalScreen');
+        const questionImage = document.getElementById('questionImage');
+        const questionText = document.getElementById('questionText');
+        const topicDisplay = document.getElementById('topicDisplay');
+        const correctCounter = document.getElementById('correctCounter');
+        const totalQuestionsSpan = document.getElementById('totalQuestions');
+        const starsPlaceholder = document.getElementById('starsPlaceholder');
+        const feedbackMsg = document.getElementById('feedbackMsg');
+        const btnYes = document.getElementById('btnYes');
+        const btnNo = document.getElementById('btnNo');
+        const finalStarsDisplay = document.getElementById('finalStarsDisplay');
+        const finalMessage = document.getElementById('finalMessage');
+        const restartBtn = document.getElementById('restartBtn');
+
+        totalQuestionsSpan.textContent = totalQ;
+
+        function updateHeaderStars() {
+            const filled = '⭐'.repeat(score);
+            const empty = '☆'.repeat(totalQ - score);
+            starsPlaceholder.textContent = filled + empty;
+        }
+
+        function renderQuestion() {
+            if (!gameActive) return;
+            const q = questions[currentIndex];
+            questionImage.innerHTML = q.image;
+            questionText.textContent = q.question;
+            topicDisplay.textContent = q.topic;
+            feedbackMsg.innerHTML = '🤔 выбери ДА или НЕТ';
+            btnYes.disabled = false;
+            btnNo.disabled = false;
+        }
+
+        function handleAnswer(userChoice) {
+            if (!gameActive) return;
+            if (currentIndex >= totalQ) return;
+
+            const q = questions[currentIndex];
+            const isCorrect = (userChoice === q.correct);
+
+            btnYes.disabled = true;
+            btnNo.disabled = true;
+
+            if (isCorrect) {
+                score++;
+                correctCounter.textContent = score;
+                feedbackMsg.innerHTML = `✅ Верно! ${q.hint}`;
+            } else {
+                feedbackMsg.innerHTML = `❌ Ошибка! ${q.hint}`;
+            }
+
+            updateHeaderStars();
+
+            setTimeout(() => {
+                if (currentIndex < totalQ - 1) {
+                    currentIndex++;
+                    renderQuestion();
+                } else {
+                    finishGame();
+                }
+            }, 1600);
+        }
+
+        function finishGame() {
+            gameActive = false;
+            btnYes.disabled = true;
+            btnNo.disabled = true;
+
+            gameMain.classList.add('hidden');
+            finalScreen.classList.remove('hidden');
+
+            const correct = score;
+            const total = totalQ;
+            let starHtml = '';
+            let message = '';
+
+            if (correct === total) {
+                // Зелёная звезда — чисто зелёная
+                starHtml = '<span class="green-star">⭐</span>';
+                message = 'ЗЕЛЁНАЯ ЗВЕЗДА! Ты супер-агент!';
+            } else if (correct < total / 2) {
+                starHtml = '<span class="yellow-star">⭐</span>';
+                message = 'Жёлтая звезда — тренируйся ещё!';
+            } else {
+                starHtml = '<span class="gold-star">⭐</span>';
+                message = 'Хороший результат! До зелёной звезды чуть-чуть ❤️';
+            }
+
+            finalStarsDisplay.innerHTML = starHtml;
+            finalMessage.textContent = message + ` (${correct} из ${total})`;
+        }
+
+        function restartGame() {
+            currentIndex = 0;
+            score = 0;
+            gameActive = true;
+
+            correctCounter.textContent = '0';
+            updateHeaderStars();
+
+            gameMain.classList.remove('hidden');
+            finalScreen.classList.add('hidden');
+
+            btnYes.disabled = false;
+            btnNo.disabled = false;
+
+            renderQuestion();
+            feedbackMsg.innerHTML = '👆 нажимай на кнопки!';
+        }
+
+        btnYes.addEventListener('click', () => handleAnswer(true));
+        btnNo.addEventListener('click', () => handleAnswer(false));
+        restartBtn.addEventListener('click', restartGame);
+
+        // Старт
+        renderQuestion();
+        updateHeaderStars();
+    })();
+</script>
+</body>
+</html>
